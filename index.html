@@ -146,6 +146,16 @@ form{max-width:430px;margin:clamp(26px,4vh,44px) auto 0;text-align:left}
 .choice button[aria-pressed="true"]{background:var(--violet);border-color:var(--violet);color:var(--paper)}
 .thanks{font-size:clamp(19px,2.2vw,25px);color:var(--ink-soft);max-width:24ch;margin:clamp(26px,4vh,44px) auto 0}
 
+/* ── модальне вікно подяки ── */
+.modal{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(42,36,56,.45);opacity:0;transition:opacity .45s ease}
+.modal.open{opacity:1}
+.modal[hidden]{display:none}
+.modal-card{position:relative;max-width:460px;width:100%;background:var(--paper);border:1px solid rgba(109,93,148,.55);padding:clamp(36px,6vw,54px) clamp(26px,5vw,46px);text-align:center;transform:translateY(16px);transition:transform .45s ease}
+.modal-card::after{content:"";position:absolute;inset:6px;border:1px solid rgba(109,93,148,.22);pointer-events:none}
+.modal.open .modal-card{transform:none}
+.modal-text{font-size:clamp(18px,2.1vw,23px);font-weight:300;color:var(--ink-soft);margin:20px auto 30px;max-width:26ch;text-wrap:balance}
+.modal-card .btn{position:relative;z-index:1}
+
 /* ── підпис ── */
 footer{padding:var(--sp) clamp(30px,6vw,70px) calc(var(--sp) + 20px);text-align:center}
 
@@ -361,7 +371,7 @@ footer{padding:var(--sp) clamp(30px,6vw,70px) calc(var(--sp) + 20px);text-align:
       <div class="field" id="guests-field">
         <label for="guests">Скільки нас</label>
         <select id="guests" name="guests">
-          <option>1</option><option>2</option><option>3</option><option>4</option>
+          <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
         </select>
       </div>
 
@@ -372,6 +382,14 @@ footer{padding:var(--sp) clamp(30px,6vw,70px) calc(var(--sp) + 20px);text-align:
 
     <p class="thanks" id="thanks" hidden></p>
   </section>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-card">
+      <p class="label" id="modal-title">Дякуємо за відповідь</p>
+      <p class="modal-text" id="modal-text"></p>
+      <button class="btn solid" type="button" id="modal-close">Закрити</button>
+    </div>
+  </div>
 
   <footer>
     <p class="label rise">З повагою</p>
@@ -475,13 +493,35 @@ document.getElementById('form').addEventListener('submit', e=>{
       .catch(() => {});
   }
 
+  const first = name.split(' ')[0];
+  const msg = answer === 'yes'
+    ? first + ', дякуємо, що розділите це свято з нами! Чекаємо на вас 12 вересня о 14:00.'
+    : first + ', нам прикро це чути, але ми завжди будемо раді вас бачити!';
+
   const form = document.getElementById('form');
   const t = document.getElementById('thanks');
-  t.textContent = answer === 'yes'
-    ? name.split(' ')[0] + ', дякуємо! Чекаємо на вас 12 вересня о 14:00.'
-    : name.split(' ')[0] + ', дякуємо, що дали знати. Будемо згадувати вас цього дня.';
-  form.hidden = true; t.hidden = false; t.focus?.();
+  t.textContent = msg;
+  form.hidden = true; t.hidden = false;
+  openModal(msg);
 });
+
+/* модальне вікно подяки */
+const modal = document.getElementById('modal');
+const modalText = document.getElementById('modal-text');
+const modalClose = document.getElementById('modal-close');
+function openModal(msg){
+  modalText.textContent = msg;
+  modal.hidden = false;
+  requestAnimationFrame(()=>modal.classList.add('open'));
+  modalClose.focus();
+}
+function closeModal(){
+  modal.classList.remove('open');
+  setTimeout(()=>{ modal.hidden = true; }, 450);
+}
+modalClose.addEventListener('click', closeModal);
+modal.addEventListener('click', e=>{ if(e.target === modal) closeModal(); });
+document.addEventListener('keydown', e=>{ if(e.key === 'Escape' && !modal.hidden) closeModal(); });
 </script>
 </body>
 </html>
